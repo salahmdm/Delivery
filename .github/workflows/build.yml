@@ -32,10 +32,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP="$GITHUB_WORKSPACE/Coran-Lecture-corrige.zip"
+          ZIP="$GITHUB_WORKSPACE/Coran-Lecture-13.zip"
 
           if [ ! -f "$ZIP" ]; then
-            echo "ERREUR : Coran-Lecture-corrige.zip introuvable."
+            echo "ERREUR : Coran-Lecture-13.zip introuvable."
             exit 1
           fi
 
