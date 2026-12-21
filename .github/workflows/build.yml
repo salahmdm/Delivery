@@ -88,8 +88,7 @@ jobs:
 
           else
 
-            echo "Aucune cle fournie : generation d'une cle de test."
-            echo "La mise a jour par-dessus une installation existante sera refusee."
+            echo "::warning::Aucune cle fournie : cle de test utilisee. La mise a jour par-dessus une installation existante sera refusee."
 
             keytool -genkeypair -v \
               -keystore "$RUNNER_TEMP/release.jks" \
@@ -122,16 +121,18 @@ jobs:
             --ks-pass "pass:$KS_PASS" \
             --ks-key-alias "$KEY_ALIAS_USED" \
             --key-pass "pass:$KEY_PASS" \
-            --out "dist/Coran-Lecture-13.0-${SIGNING}.apk" \
+            --out "dist/Coran-Lecture-13.0-APK.apk" \
             "$RUNNER_TEMP/aligned.apk"
 
           "$BT/apksigner" verify --verbose \
-            "dist/Coran-Lecture-13.0-${SIGNING}.apk"
+            "dist/Coran-Lecture-13.0-APK.apk"
+
+          echo "Signature utilisee : $SIGNING"
 
       - name: Publier APK
         uses: actions/upload-artifact@v4
         with:
           name: Coran-Lecture-13.0-APK
-          path: dist/*.apk
+          path: dist/Coran-Lecture-13.0-APK.apk
           if-no-files-found: error
           retention-days: 14
