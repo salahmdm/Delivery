@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: Recuperer le depot
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -31,29 +31,39 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP="$GITHUB_WORKSPACE/Coran-Lecture-13.zip"
+          ZIP="$(find "$GITHUB_WORKSPACE" -type f -iname 'Coran-Lecture-13*.zip' -not -path '*/.git/*' -print -quit)"
 
-          if [ ! -f "$ZIP" ]; then
-            echo "ERREUR : Coran-Lecture-13.zip introuvable a la racine du depot."
-            ls -la "$GITHUB_WORKSPACE"
+          if [ -z "$ZIP" ]; then
+            echo "::error::Aucun fichier Coran-Lecture-13*.zip dans le depot."
+            echo "Fichiers du depot :"
+            find "$GITHUB_WORKSPACE" -maxdepth 3 -not -path '*/.git/*' -not -path '*/.git' | head -n 60
+            exit 1
+          fi
+
+          echo "ZIP trouve : $ZIP ($(stat -c%s "$ZIP") octets)"
+
+          if ! unzip -tq "$ZIP" > /dev/null; then
+            echo "::error::Le ZIP est corrompu ou incomplet. Renvoie-le sur GitHub."
+            head -c 200 "$ZIP" | od -c | head -n 5
             exit 1
           fi
 
           mkdir -p "$RUNNER_TEMP/coran"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/coran"
 
-          APK="$RUNNER_TEMP/coran/Coran-Lecture-13_0-NON-SIGNE.apk"
+          APK="$(find "$RUNNER_TEMP/coran" -type f -name '*NON-SIGNE.apk' -print -quit)"
 
-          if [ ! -f "$APK" ]; then
-            echo "ERREUR : Coran-Lecture-13_0-NON-SIGNE.apk introuvable dans le ZIP."
-            find "$RUNNER_TEMP/coran" -type f -name '*.apk'
+          if [ -z "$APK" ]; then
+            echo "::error::Aucun APK *NON-SIGNE.apk dans le ZIP."
+            echo "Contenu du ZIP :"
+            find "$RUNNER_TEMP/coran" -maxdepth 2 | head -n 40
             exit 1
           fi
 
-          unzip -t "$APK" > /dev/null
+          unzip -tq "$APK" > /dev/null
 
           echo "APK_SOURCE=$APK" >> "$GITHUB_ENV"
-          echo "APK 13.0 trouve et valide."
+          echo "APK trouve et valide : $APK"
 
       - name: Aligner l'APK
         shell: bash
