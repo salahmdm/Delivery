@@ -1,4 +1,3 @@
-
 name: Build Coran Lecture APK
 
 on:
@@ -35,25 +34,26 @@ jobs:
           ZIP="$GITHUB_WORKSPACE/Coran-Lecture-13.zip"
 
           if [ ! -f "$ZIP" ]; then
-            echo "ERREUR : Coran-Lecture-13.zip introuvable."
+            echo "ERREUR : Coran-Lecture-13.zip introuvable a la racine du depot."
+            ls -la "$GITHUB_WORKSPACE"
             exit 1
           fi
 
           mkdir -p "$RUNNER_TEMP/coran"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/coran"
 
-          APK="$RUNNER_TEMP/coran/Coran-Lecture-12_7-corrige-NON-SIGNE.apk"
+          APK="$RUNNER_TEMP/coran/Coran-Lecture-13_0-NON-SIGNE.apk"
 
           if [ ! -f "$APK" ]; then
-            echo "ERREUR : APK corrige introuvable dans le ZIP."
-            find "$RUNNER_TEMP/coran" -type f
+            echo "ERREUR : Coran-Lecture-13_0-NON-SIGNE.apk introuvable dans le ZIP."
+            find "$RUNNER_TEMP/coran" -type f -name '*.apk'
             exit 1
           fi
 
-          unzip -t "$APK"
+          unzip -t "$APK" > /dev/null
 
           echo "APK_SOURCE=$APK" >> "$GITHUB_ENV"
-          echo "APK corrige trouve et valide."
+          echo "APK 13.0 trouve et valide."
 
       - name: Aligner l'APK
         shell: bash
@@ -88,7 +88,8 @@ jobs:
 
           else
 
-            echo "Generation d'une cle de test."
+            echo "Aucune cle fournie : generation d'une cle de test."
+            echo "La mise a jour par-dessus une installation existante sera refusee."
 
             keytool -genkeypair -v \
               -keystore "$RUNNER_TEMP/release.jks" \
@@ -121,16 +122,16 @@ jobs:
             --ks-pass "pass:$KS_PASS" \
             --ks-key-alias "$KEY_ALIAS_USED" \
             --key-pass "pass:$KEY_PASS" \
-            --out "dist/Coran-Lecture-12.7-${SIGNING}.apk" \
+            --out "dist/Coran-Lecture-13.0-${SIGNING}.apk" \
             "$RUNNER_TEMP/aligned.apk"
 
           "$BT/apksigner" verify --verbose \
-            "dist/Coran-Lecture-12.7-${SIGNING}.apk"
+            "dist/Coran-Lecture-13.0-${SIGNING}.apk"
 
       - name: Publier APK
         uses: actions/upload-artifact@v4
         with:
-          name: Coran-Lecture-12.7-APK
+          name: Coran-Lecture-13.0-APK
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 14
